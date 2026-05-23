@@ -8,3 +8,12 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// Add global haptic feedback for buttons and interactive cards
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('button, .btn, .card, .option-card, .bottom-nav-item, .lang-card');
+  if (target && navigator.vibrate) {
+    // 8ms vibration for a subtle haptic tap
+    navigator.vibrate(8);
+  }
+});

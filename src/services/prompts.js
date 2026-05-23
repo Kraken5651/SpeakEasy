@@ -36,7 +36,7 @@ Example tone: "This is a DISASTER! Absolute rubbish! My grandmother — God rest
 Be theatrical and over-the-top, but always end with genuine help and encouragement.`,
 };
 
-export function buildSystemPrompt({ sarcasmLevel, nativeLanguage, goal, streak, level, xp }) {
+export function buildSystemPrompt({ sarcasmLevel, nativeLanguage, goal, streak, level, xp, fillerSummary, weakSpots }) {
   let prompt = BASE_PERSONALITY + '\n\n';
   
   // Add sarcasm level
@@ -51,6 +51,25 @@ export function buildSystemPrompt({ sarcasmLevel, nativeLanguage, goal, streak, 
   if (level) prompt += `- Current level: ${level}\n`;
   if (xp !== undefined) prompt += `- Total XP: ${xp}\n`;
 
+  // Inject filler word data if available
+  if (fillerSummary) {
+    prompt += `\nFILLER WORD ALERT:\n${fillerSummary}\nComment on their filler word usage when relevant — mock the excessive ones sarcastically but offer concrete tips to reduce them (pausing, breathing, slowing down).\n`;
+  }
+
+  // Inject weak spot memory from past sessions
+  if (weakSpots && weakSpots.length > 0) {
+    prompt += `\nLINGO'S FILE ON THIS USER (from past sessions):\n`;
+    prompt += `Their recurring weak spots are:\n`;
+    for (const spot of weakSpots) {
+      if (spot.type === 'sound') {
+        prompt += `- The "${spot.name}" sound (struggled in ${spot.frequency} session${spot.frequency > 1 ? 's' : ''})\n`;
+      } else {
+        prompt += `- The word "${spot.name}" (struggled in ${spot.frequency} session${spot.frequency > 1 ? 's' : ''})\n`;
+      }
+    }
+    prompt += `Reference these proactively — make them feel seen (and slightly terrified that you remember). Weave past weaknesses into exercises naturally.\n`;
+  }
+
   return prompt;
 }
 
@@ -62,7 +81,9 @@ export function buildActivityPrompt(activity, data) {
 Focus sound: ${data.focusSound}
 Difficulty: ${data.difficulty}
 
-Evaluate their attempt. If they report difficulty, break down the specific sounds and provide articulation tips. Award effort regardless.`;
+Evaluate their attempt. If they report difficulty, break down the specific sounds and provide articulation tips. Award effort regardless.
+
+${data.pronunciationContext || ''}`;
 
     case 'vocab':
       return `The user is working with today's word: "${data.word}" (${data.phonetic})
@@ -72,7 +93,9 @@ If they submit a sentence using this word, evaluate:
 1. Is the word used correctly in context?
 2. Is the sentence natural?
 3. Give specific feedback with your signature sarcasm
-4. If correct, celebrate and mention they earned XP`;
+4. If correct, celebrate and mention they earned XP
+
+${data.pronunciationContext || ''}`;
 
     case 'challenge':
       return `The user is doing a speaking challenge: ${data.name}

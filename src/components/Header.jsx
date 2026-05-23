@@ -1,43 +1,29 @@
-import { BarChart3, Settings, Home, MessageCircle } from 'lucide-react';
+import { Home, BarChart3, Settings } from 'lucide-react';
 
 export default function Header({ currentPage, onNavigate }) {
   return (
-    <header className="header">
-      <div className="header-brand">
-        <div className="brand-logo">
-          LING<span>O</span>
-        </div>
-      </div>
-      <nav className="header-nav">
-        <button
-          className={`btn btn-ghost btn-icon ${currentPage === 'dashboard' ? 'active' : ''}`}
-          onClick={() => onNavigate('dashboard')}
-          title="Dashboard"
-        >
-          <Home size={18} />
-        </button>
-        <button
-          className={`btn btn-ghost btn-icon ${currentPage === 'session' ? 'active' : ''}`}
-          onClick={() => onNavigate('session')}
-          title="Session"
-        >
-          <MessageCircle size={18} />
-        </button>
-        <button
-          className={`btn btn-ghost btn-icon ${currentPage === 'progress' ? 'active' : ''}`}
-          onClick={() => onNavigate('progress')}
-          title="Progress"
-        >
-          <BarChart3 size={18} />
-        </button>
-        <button
-          className={`btn btn-ghost btn-icon ${currentPage === 'settings' ? 'active' : ''}`}
-          onClick={() => onNavigate('settings')}
-          title="Settings"
-        >
-          <Settings size={18} />
-        </button>
-      </nav>
-    </header>
+    <nav className="bottom-nav">
+      <button
+        className={`bottom-nav-tab ${currentPage === 'dashboard' ? 'active' : ''}`}
+        onClick={() => onNavigate('dashboard')}
+      >
+        <Home size={22} />
+        Home
+      </button>
+      <button
+        className={`bottom-nav-tab ${currentPage === 'progress' ? 'active' : ''}`}
+        onClick={() => onNavigate('progress')}
+      >
+        <BarChart3 size={22} />
+        Progress
+      </button>
+      <button
+        className={`bottom-nav-tab ${currentPage === 'settings' ? 'active' : ''}`}
+        onClick={() => onNavigate('settings')}
+      >
+        <Settings size={22} />
+        Settings
+      </button>
+    </nav>
   );
 }

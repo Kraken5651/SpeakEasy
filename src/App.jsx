@@ -42,16 +42,18 @@ export default function App() {
   }
 
   return (
-    <div className="app-container">
-      <Header currentPage={currentPage} onNavigate={setCurrentPage} />
+    <div className="app-container mobile-layout">
+      {currentPage !== 'session' && <Header currentPage={currentPage} onNavigate={setCurrentPage} />}
       <ToastContainer />
       <BadgeCelebration />
 
-      {currentPage === 'dashboard' && (
-        <Dashboard onStartSession={handleStartSession} />
-      )}
-      {currentPage === 'progress' && <Progress />}
-      {currentPage === 'settings' && <SettingsPage />}
+      <div className="scroll-content" style={{ paddingBottom: '80px' }}>
+        {currentPage === 'dashboard' && (
+          <Dashboard onStartSession={handleStartSession} />
+        )}
+        {currentPage === 'progress' && <Progress />}
+        {currentPage === 'settings' && <SettingsPage />}
+      </div>
     </div>
   );
 }

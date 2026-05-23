@@ -182,6 +182,61 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+// Non-streaming chat completion — for one-shot analysis calls (e.g., session feedback)
+app.post('/api/chat-sync', async (req, res) => {
+  const { messages, systemPrompt } = req.body;
+
+  if (!GEMINI_API_KEY) {
+    return res.status(500).json({ error: 'GEMINI_API_KEY is not configured.' });
+  }
+
+  if (!messages || !Array.isArray(messages)) {
+    return res.status(400).json({ error: 'Invalid messages array.' });
+  }
+
+  const contents = messages.map((m) => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: m.content }],
+  }));
+
+  const requestBody = {
+    contents,
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 2000,
+    },
+  };
+
+  if (systemPrompt) {
+    requestBody.systemInstruction = {
+      parts: [{ text: systemPrompt }],
+    };
+  }
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Gemini API returned ${response.status}: ${errText}`);
+    }
+
+    const data = await response.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    
+    res.json({ text });
+  } catch (error) {
+    console.error('Sync chat error:', error);
+    res.status(500).json({ error: error.message || 'Chat sync error' });
+  }
+});
+
 function cleanTextForSpeech(text) {
   return text
     // 1. Remove phonetic spellings enclosed in slashes, e.g., /ləˈkweɪ.ʃəs/ or /loo·kwei·ʃəs/

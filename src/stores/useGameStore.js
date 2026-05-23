@@ -23,6 +23,9 @@ const useGameStore = create(
       completedAfterFailing: 0,
       challengesCompleted: 0,
 
+      // Weak spot memory across sessions
+      weakSpotProfile: { sounds: {}, words: {}, lastUpdated: null },
+
       // Skill progress (0-100)
       skills: {
         pronunciation: 0,
@@ -157,7 +160,7 @@ const useGameStore = create(
             twisters: [...state.history.twisters, {
               ...twisterData,
               date: getToday(),
-            }],
+            }].slice(-50),
           },
         });
       },
@@ -172,7 +175,7 @@ const useGameStore = create(
             words: [...state.history.words, {
               ...wordData,
               date: getToday(),
-            }],
+            }].slice(-100),
           },
         });
       },
@@ -192,7 +195,7 @@ const useGameStore = create(
             challenges: [...state.history.challenges, {
               ...challengeData,
               date: getToday(),
-            }],
+            }].slice(-50),
           },
         });
       },
@@ -217,7 +220,7 @@ const useGameStore = create(
             sessions: [...state.history.sessions, {
               ...sessionData,
               date: getToday(),
-            }],
+            }].slice(-30),
           },
         });
       },
@@ -237,6 +240,10 @@ const useGameStore = create(
           },
         }));
       },
+
+      // Update weak spot profile (from session analysis)
+      updateWeakSpots: (newProfile) =>
+        set({ weakSpotProfile: newProfile }),
 
       // Dismiss a toast
       dismissToast: (toastId) => {
@@ -263,6 +270,7 @@ const useGameStore = create(
           foreignPhrasesAttempted: 0,
           completedAfterFailing: 0,
           challengesCompleted: 0,
+          weakSpotProfile: { sounds: {}, words: {}, lastUpdated: null },
           skills: { pronunciation: 0, vocabulary: 0, pace: 0, confidence: 0 },
           history: { twisters: [], words: [], challenges: [], sessions: [] },
           toasts: [],

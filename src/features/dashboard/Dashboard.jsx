@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Flame, Star, Trophy, Award, Pencil, Mic, Play, Sparkles, ArrowRight } from 'lucide-react';
 import useGameStore from '../../stores/useGameStore';
 import useUserStore from '../../stores/useUserStore';
@@ -29,6 +29,34 @@ export default function Dashboard({ onStartSession }) {
 
   const levelProgress = getLevelProgress(xp);
 
+  // Swipeable cards state
+  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
+
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe && activeCardIndex < 2) {
+      setActiveCardIndex(prev => prev + 1);
+    }
+    if (isRightSwipe && activeCardIndex > 0) {
+      setActiveCardIndex(prev => prev - 1);
+    }
+  };
+
   useEffect(() => {
     loadDailyContent();
     checkAndUpdateStreak();
@@ -58,7 +86,7 @@ export default function Dashboard({ onStartSession }) {
       {/* Brand & Greeting */}
       <div style={{ marginBottom: '24px' }}>
         <h1 className="brand-logo" style={{ fontSize: '1.75rem', marginBottom: '4px' }}>
-          LING<span>O</span>
+          Speak<span>Easy</span>
         </h1>
         <p className="text-secondary text-sm">
           your brutally honest speaking coach — day {streak} of not being boring
@@ -122,106 +150,139 @@ export default function Dashboard({ onStartSession }) {
         </div>
       </div>
 
-      {/* Word of the Day */}
-      {todaysWord && (
-        <>
-          <div className="section-title">TODAY'S WORD</div>
-          <div className="card" style={{ marginBottom: '8px' }}>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: '800', marginBottom: '4px' }}>
-              {todaysWord.word}
-            </h2>
-            <div className="phonetic" style={{ marginBottom: '12px' }}>
-              {todaysWord.phonetic}
-            </div>
-            <p className="text-secondary text-sm" style={{ marginBottom: '12px' }}>
-              {todaysWord.definition}
-            </p>
-            <div className="quote-box" style={{ marginBottom: '16px' }}>
-              {todaysWord.etymology}
-            </div>
-            <button
-              className="btn btn-accent"
-              onClick={() => onStartSession('vocab')}
-              disabled={auditDue}
-              style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
-            >
-              <Pencil size={14} /> Use it in a sentence <ArrowRight size={14} />
-            </button>
-          </div>
-        </>
-      )}
-
-      {/* Tongue Twister */}
-      {todaysTwister && (
-        <>
-          <div className="section-title">TODAY'S TONGUE TWISTER</div>
-          <div className="card">
-            <div className="card-header">
-              <span className="text-sm text-secondary" style={{ fontWeight: '600' }}>Difficulty</span>
-              <span className="pill pill-red" style={{ fontSize: '0.7rem' }}>
-                🔴 {selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1)}
-              </span>
-            </div>
-            <div className="difficulty-pills" style={{ marginBottom: '16px' }}>
-              {difficultyOptions.map((d) => (
+      {/* Swipeable Daily Content */}
+      <div className="section-title">DAILY CONTENT</div>
+      <div 
+        style={{ position: 'relative', overflow: 'hidden', paddingBottom: '16px' }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        <div style={{
+          display: 'flex',
+          transition: 'transform 300ms ease',
+          transform: `translateX(-${activeCardIndex * 100}%)`,
+          width: '300%'
+        }}>
+          {/* Card 0: Word of the Day */}
+          <div style={{ width: '33.333%', padding: '0 8px', boxSizing: 'border-box' }}>
+            {todaysWord ? (
+              <div className="card">
+                <div className="card-header">
+                  <span className="text-sm text-secondary" style={{ fontWeight: '600' }}>Word of the Day</span>
+                </div>
+                <h2 style={{ fontSize: '1.75rem', fontWeight: '800', marginBottom: '4px' }}>
+                  {todaysWord.word}
+                </h2>
+                <div className="phonetic" style={{ marginBottom: '12px' }}>
+                  {todaysWord.phonetic}
+                </div>
+                <p className="text-secondary text-sm" style={{ marginBottom: '12px' }}>
+                  {todaysWord.definition}
+                </p>
+                <div className="quote-box" style={{ marginBottom: '16px' }}>
+                  {todaysWord.etymology}
+                </div>
                 <button
-                  key={d.key}
-                  className={`difficulty-pill ${selectedDifficulty === d.key ? `active ${d.color}` : ''}`}
-                  onClick={() => setDifficulty(d.key)}
+                  className="btn btn-accent btn-full"
+                  onClick={() => onStartSession('vocab')}
+                  disabled={auditDue}
+                  style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
                 >
-                  {d.label}
+                  <Pencil size={14} /> Use it in a sentence <ArrowRight size={14} />
                 </button>
-              ))}
-            </div>
-            <div className="twister-text" style={{ marginBottom: '12px' }}>
-              "{todaysTwister.text}"
-            </div>
-            <p className="text-xs text-muted" style={{ marginBottom: '16px' }}>
-              Focus sound: <strong>{todaysTwister.focusSound}</strong> · Try 3 times and report back
-            </p>
-            <button
-              className="btn btn-accent"
-              onClick={() => onStartSession('twister')}
-              disabled={auditDue}
-              style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
-            >
-              <Mic size={14} /> Start twister <ArrowRight size={14} />
-            </button>
+              </div>
+            ) : <div className="card">Loading...</div>}
           </div>
-        </>
-      )}
 
-      {/* Daily Speaking Challenge */}
-      {todaysChallenge && (
-        <>
-          <div className="section-title">DAILY SPEAKING CHALLENGE</div>
-          <div className="card">
-            <div className="challenge-grid" style={{ marginBottom: '16px' }}>
-              {CHALLENGE_TYPES.slice(0, 4).map((ct) => (
+          {/* Card 1: Tongue Twister */}
+          <div style={{ width: '33.333%', padding: '0 8px', boxSizing: 'border-box' }}>
+            {todaysTwister ? (
+              <div className="card">
+                <div className="card-header">
+                  <span className="text-sm text-secondary" style={{ fontWeight: '600' }}>Tongue Twister</span>
+                  <span className="pill pill-red" style={{ fontSize: '0.7rem' }}>
+                    🔴 {selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1)}
+                  </span>
+                </div>
+                <div className="difficulty-pills" style={{ marginBottom: '16px' }}>
+                  {difficultyOptions.map((d) => (
+                    <button
+                      key={d.key}
+                      className={`difficulty-pill ${selectedDifficulty === d.key ? `active ${d.color}` : ''}`}
+                      onClick={() => setDifficulty(d.key)}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="twister-text" style={{ marginBottom: '12px' }}>
+                  "{todaysTwister.text}"
+                </div>
+                <p className="text-xs text-muted" style={{ marginBottom: '16px' }}>
+                  Focus sound: <strong>{todaysTwister.focusSound}</strong> · Try 3 times
+                </p>
                 <button
-                  key={ct.type}
-                  className={`challenge-type ${selectedChallengeType === ct.type ? 'active' : ''}`}
-                  onClick={() => setSelectedChallengeType(ct.type)}
+                  className="btn btn-accent btn-full"
+                  onClick={() => onStartSession('twister')}
+                  disabled={auditDue}
+                  style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
                 >
-                  {ct.name}
+                  <Mic size={14} /> Start twister <ArrowRight size={14} />
                 </button>
-              ))}
-            </div>
-            <h4 style={{ marginBottom: '4px' }}>{todaysChallenge.name}</h4>
-            <p className="text-sm text-secondary" style={{ marginBottom: '16px' }}>
-              {todaysChallenge.description}
-            </p>
-            <button
-              className="btn btn-accent"
-              onClick={() => onStartSession('challenge')}
-              disabled={auditDue}
-              style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
-            >
-              <Play size={14} /> Begin challenge <ArrowRight size={14} />
-            </button>
+              </div>
+            ) : <div className="card">Loading...</div>}
           </div>
-        </>
-      )}
+
+          {/* Card 2: Daily Challenge */}
+          <div style={{ width: '33.333%', padding: '0 8px', boxSizing: 'border-box' }}>
+            {todaysChallenge ? (
+              <div className="card">
+                <div className="card-header">
+                  <span className="text-sm text-secondary" style={{ fontWeight: '600' }}>Speaking Challenge</span>
+                </div>
+                <div className="challenge-grid" style={{ marginBottom: '16px' }}>
+                  {CHALLENGE_TYPES.slice(0, 4).map((ct) => (
+                    <button
+                      key={ct.type}
+                      className={`challenge-type ${selectedChallengeType === ct.type ? 'active' : ''}`}
+                      onClick={() => setSelectedChallengeType(ct.type)}
+                    >
+                      {ct.name}
+                    </button>
+                  ))}
+                </div>
+                <h4 style={{ marginBottom: '4px' }}>{todaysChallenge.name}</h4>
+                <p className="text-sm text-secondary" style={{ marginBottom: '16px' }}>
+                  {todaysChallenge.description}
+                </p>
+                <button
+                  className="btn btn-accent btn-full"
+                  onClick={() => onStartSession('challenge')}
+                  disabled={auditDue}
+                  style={{ opacity: auditDue ? 0.5 : 1, cursor: auditDue ? 'not-allowed' : 'pointer' }}
+                >
+                  <Play size={14} /> Begin challenge <ArrowRight size={14} />
+                </button>
+              </div>
+            ) : <div className="card">Loading...</div>}
+          </div>
+        </div>
+        
+        {/* Pagination Dots */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '12px' }}>
+          {[0, 1, 2].map(idx => (
+            <div 
+              key={idx} 
+              style={{ 
+                width: '8px', height: '8px', borderRadius: '50%', 
+                background: activeCardIndex === idx ? 'var(--accent-red)' : 'var(--bg-elevated)',
+                transition: 'all var(--transition-fast)' 
+              }} 
+            />
+          ))}
+        </div>
+      </div>
 
       {/* Language Mode */}
       <>

@@ -1,5 +1,6 @@
 // AI service — communicates with the backend proxy for Gemini API
 // In development mode, falls back to mock responses if no backend is running
+import useGameStore from '../stores/useGameStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -47,6 +48,16 @@ export async function sendMessage(messages, systemPrompt, onChunk) {
     return fullText;
   } catch (error) {
     console.warn('AI API unavailable, using mock response:', error.message);
+    const state = useGameStore.getState();
+    useGameStore.setState({
+      toasts: [...state.toasts, {
+        id: Date.now(),
+        type: 'error',
+        title: 'Offline Mode',
+        message: 'Coaching in offline mode',
+        duration: 4000
+      }]
+    });
     return getMockResponse(messages);
   }
 }

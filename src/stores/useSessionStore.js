@@ -9,6 +9,15 @@ const useSessionStore = create((set, get) => ({
   completedActivities: [],
   isStreaming: false,
 
+  // Filler word tracking
+  fillerStats: { counts: {}, total: 0, rate: 0 },
+
+  // Full message log for end-of-session analysis
+  messageLog: [],
+
+  // Pronunciation scores (Phase 4)
+  pronunciationScores: [],
+
   // Start a new session
   startSession: (activity = 'free') =>
     set({
@@ -18,9 +27,12 @@ const useSessionStore = create((set, get) => ({
       chatHistory: [],
       sessionXP: 0,
       completedActivities: [],
+      fillerStats: { counts: {}, total: 0, rate: 0 },
+      messageLog: [],
+      pronunciationScores: [],
     }),
 
-  // End the session
+  // End the session — returns stats for the report
   endSession: () => {
     const state = get();
     return {
@@ -30,6 +42,9 @@ const useSessionStore = create((set, get) => ({
       xpEarned: state.sessionXP,
       activitiesCompleted: state.completedActivities.length,
       chatMessages: state.chatHistory.length,
+      fillerStats: state.fillerStats,
+      messageLog: state.messageLog,
+      pronunciationScores: state.pronunciationScores,
     };
   },
 
@@ -42,6 +57,9 @@ const useSessionStore = create((set, get) => ({
       sessionXP: 0,
       completedActivities: [],
       isStreaming: false,
+      fillerStats: { counts: {}, total: 0, rate: 0 },
+      messageLog: [],
+      pronunciationScores: [],
     }),
 
   // Add a message to chat
@@ -78,6 +96,21 @@ const useSessionStore = create((set, get) => ({
   // Track session XP
   addSessionXP: (amount) =>
     set((s) => ({ sessionXP: s.sessionXP + amount })),
+
+  // Filler stats
+  updateFillerStats: (stats) => set({ fillerStats: stats }),
+
+  // Message log for feedback analysis
+  addToMessageLog: (role, content) =>
+    set((s) => ({
+      messageLog: [...s.messageLog, { role, content, timestamp: new Date().toISOString() }],
+    })),
+
+  // Pronunciation scores
+  addPronunciationScore: (scoreData) =>
+    set((s) => ({
+      pronunciationScores: [...s.pronunciationScores, scoreData],
+    })),
 }));
 
 export default useSessionStore;
